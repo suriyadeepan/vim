@@ -3,53 +3,53 @@
 " ============================================================
 
 " Line manipulation
-noremap <c-d> dd
-noremap - ddp
-noremap _ :m -2<cr>
+nnoremap <silent> <c-d> dd<Cmd>call BufferNotify('❌', 'line deleted', 'warn')<CR>
+nnoremap <silent> -     ddp<Cmd>call BufferNotify('🔽', 'line moved down', 'edit')<CR>
+nnoremap <silent> _     <Cmd>m -2 <Bar> call BufferNotify('🔼', 'line moved up', 'edit')<CR>
 
-" Case conversion
-vnoremap \ U
-inoremap <c-d> <esc>ddi
-inoremap <c-u> <esc>lviwUi
-nnoremap <c-u> viwU
+" Case conversion & insert-mode helpers
+vnoremap <silent> \     U<Cmd>call BufferNotify('🔠', 'selection uppercased', 'edit')<CR>
+inoremap <silent> <c-d> <Esc>ddi<Cmd>call BufferNotify('❌', 'line deleted', 'warn')<CR>
+inoremap <silent> <c-u> <Esc>lviwUi<Cmd>call BufferNotify('🔠', 'word uppercased', 'edit')<CR>
+nnoremap <silent> <c-u> viwU<Cmd>call BufferNotify('🔠', 'word uppercased', 'edit')<CR>
 
 " Config editing & reloading
-nnoremap <leader>ev :vsplit $MYVIMRC<cr>
-nnoremap <leader>sv :source $MYVIMRC<cr>
+nnoremap <silent> <leader>ev <Cmd>vsplit $MYVIMRC <Bar> call BufferNotify('🔧', 'opened init.vim', 'nav')<CR>
+nnoremap <silent> <leader>sv <Cmd>source $MYVIMRC <Bar> call BufferNotify('🔁', 'config reloaded', 'ok')<CR>
 
 " Window navigation
-nnoremap <leader>h <c-w>h
-nnoremap <leader>l <c-w>l
-nnoremap <leader>k <c-w>k
-nnoremap <leader>j <c-w>j
+nnoremap <silent> <leader>h <C-w>h<Cmd>call BufferNotify('←', 'window left', 'nav')<CR>
+nnoremap <silent> <leader>l <C-w>l<Cmd>call BufferNotify('→', 'window right', 'nav')<CR>
+nnoremap <silent> <leader>k <C-w>k<Cmd>call BufferNotify('↑', 'window up', 'nav')<CR>
+nnoremap <silent> <leader>j <C-w>j<Cmd>call BufferNotify('↓', 'window down', 'nav')<CR>
 
 " Save, quit & splits
 nnoremap s <nop>
-nnoremap <leader>s :update<cr>
-nnoremap <leader>a :wa<cr>
+nnoremap <silent> <leader>s  <Cmd>call BufferSave()<CR>
+nnoremap <silent> <leader>a  <Cmd>wa <Bar> call BufferNotify('💾', 'all files saved', 'ok')<CR>
 nnoremap <leader>qq :qa!<cr>
-nnoremap <leader>q :q<cr>
-nnoremap <leader>v :execute "rightbelow vsplit " . bufname('#')<cr>
+nnoremap <silent> <leader>q  <Cmd>q <Bar> call BufferNotify('❌', 'window closed', 'warn')<CR>
+nnoremap <silent> <leader>v  <Cmd>execute "rightbelow vsplit " . bufname('#') <Bar> call BufferNotify('📐', 'vsplit opened', 'nav')<CR>
 
 " Buffers & terminal
-nnoremap <leader>n :bn<cr>
-nnoremap <leader>ls :ls<cr>
-nnoremap <leader>t :vert term<cr>
+nnoremap <silent> <leader>n  <Cmd>bn <Bar> call BufferNotify('→', 'next buffer', 'nav')<CR>
+nnoremap <leader>ls          <Cmd>call BufferNotify('📑', 'buffer list', 'nav')<CR>:ls<CR>
+nnoremap <silent> <leader>t  <Cmd>vert term <Bar> call BufferNotify('💻', 'terminal opened', 'nav')<CR>
 
 " Editing helpers
-nnoremap <leader>d d$
-nnoremap <leader>' viw<esc>a'<esc>bi'<esc>lel
-nnoremap <leader>no :noh<cr>
+nnoremap <silent> <leader>d  d$<Cmd>call BufferNotify('❌', 'deleted to eol', 'warn')<CR>
+nnoremap <silent> <leader>'  viw<Esc>a'<Esc>bi'<Esc>lel<Cmd>call BufferNotify('💬', 'word quoted', 'edit')<CR>
+nnoremap <silent> <leader>no <Cmd>noh <Bar> call BufferNotify('🧹', 'search cleared', 'edit')<CR>
 
 " Clipboard
-nnoremap <leader>Y "+Y
-nnoremap <leader>yy vggG"+y
-vnoremap <leader>y "+y
-nnoremap <leader>p "+p
+nnoremap <silent> <leader>Y  "+Y<Cmd>call BufferNotify('📋', 'line copied', 'ok')<CR>
+nnoremap <silent> <leader>yy vggG"+y<Cmd>call BufferNotify('📋', 'file copied', 'ok')<CR>
+vnoremap <silent> <leader>y  "+y<Cmd>call BufferNotify('📋', 'selection copied', 'ok')<CR>
+nnoremap <silent> <leader>p  "+p<Cmd>call BufferNotify('📌', 'pasted', 'edit')<CR>
 
 " Navigation & scrolling
-nnoremap <leader>z Gzz
-nnoremap <leader>zz 20jzz
+nnoremap <silent> <leader>z  Gzz<Cmd>call BufferNotify('🎯', 'jumped to bottom', 'nav')<CR>
+nnoremap <silent> <leader>zz 20jzz<Cmd>call BufferNotify('🎯', 'scrolled down', 'nav')<CR>
 nnoremap $ <nop>
 nnoremap L $
 nnoremap 0 <nop>
