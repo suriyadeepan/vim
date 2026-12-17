@@ -36,6 +36,29 @@ nnoremap <silent> <leader>n  <Cmd>bn <Bar> call BufferNotify('→', 'next buffer
 nnoremap <leader>ls          <Cmd>call BufferNotify('📑', 'buffer list', 'nav')<CR>:ls<CR>
 nnoremap <silent> <leader>t  <Cmd>vert term <Bar> call BufferNotify('💻', 'terminal opened', 'nav')<CR>
 
+" Fuzzy file finder (fzf.vim :Files)
+" <leader>f was audited free: no other global <leader>f or <leader>f*
+" mapping exists in config/ (operator-pending f, "find char", is a
+" different mode/sequence and is untouched). The guard below keeps it
+" that way on reload: refuse to shadow an existing <leader>f / <leader>f*.
+let s:existing_leader_f = maparg('<leader>f', 'n', 0, 1)
+let s:leader_f_blocked = !empty(s:existing_leader_f)
+            \ && get(s:existing_leader_f, 'rhs', '') !~# 'Files'
+for s:map in maplist('n')
+    let s:lhs = substitute(s:map.lhs, '^<Space>', ' ', '')
+    if s:lhs =~# '^ f' && s:lhs !=# ' f'
+        let s:leader_f_blocked = 1
+    endif
+endfor
+if s:leader_f_blocked
+    echohl WarningMsg
+    echom '<leader>f already mapped; not binding :Files'
+    echohl None
+else
+    nnoremap <silent> <leader>f :Files<CR>
+endif
+unlet s:existing_leader_f s:leader_f_blocked s:map s:lhs
+
 " Editing helpers
 nnoremap <silent> <leader>d  d$<Cmd>call BufferNotify('❌', 'deleted to eol', 'warn')<CR>
 nnoremap <silent> <leader>'  viw<Esc>a'<Esc>bi'<Esc>lel<Cmd>call BufferNotify('💬', 'word quoted', 'edit')<CR>

@@ -12,14 +12,21 @@ From a clone of this repository, run:
 ```
 
 The installer backs up an existing `~/.config/nvim` before copying the current
-configuration into place. It requires Neovim and a POSIX-compatible shell. No
-third-party plugins are configured at present.
+configuration into place. It requires Neovim and a POSIX-compatible shell.
+It also installs `fzf`, `fd`, and `ripgrep` via Homebrew (when available).
+`junegunn/fzf` and `junegunn/fzf.vim` are vendored in this repo under
+`nvim/pack/plugins/start/` as native Neovim packages (no plugin manager
+needed); the installer copies them to `~/.config/nvim/pack/`.
 
 ## Features
 
 - **Modular startup:** `init.vim` loads plugin, appearance, mapping, autocmd,
   and buffer line modules from `config/`. It also optionally sources personal
   Vim templates from `~/.vim/templates/templates.vim`.
+- **Fuzzy file finder:** `<leader>f` runs fzf.vim's `:Files`, recursively
+  listing the project tree under the cwd with `fd` (falling back to `rg`,
+  then `find`) and fuzzy-matching any file path. No other `<leader>f*`
+  mapping exists; `config/mappings.vim` refuses to bind if one appears.
 - **Editing defaults:** filetype indentation, four-column tab stops, two-space
   indentation, expand tabs, backspace behavior, incremental search, and
   highlighted search results.

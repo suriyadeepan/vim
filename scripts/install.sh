@@ -24,3 +24,37 @@ fi
 
 cp -R "$source_dir" "$target_dir"
 printf 'Installed Neovim configuration to %s\n' "$target_dir"
+
+# fzf.vim prerequisites: fzf binary + a fast file lister (fd preferred, rg fallback).
+if command -v brew >/dev/null 2>&1; then
+    brew install fzf fd ripgrep || printf 'Warning: brew install failed; install fzf/fd manually\n' >&2
+elif command -v fzf >/dev/null 2>&1 && { command -v fd >/dev/null 2>&1 || command -v rg >/dev/null 2>&1; }; then
+    printf 'fzf + fd/rg already available\n'
+else
+    printf 'Warning: install fzf and fd (or ripgrep) for <leader>f (:Files)\n' >&2
+fi
+
+# fzf.vim as native packages (no plugin manager needed). Prefer the
+# vendored copy shipped in this repo (nvim/pack/plugins/start/); only
+# clone upstream if it is missing from the installed config.
+if [ -f "$target_dir/pack/plugins/start/fzf.vim/plugin/fzf.vim" ]; then
+    printf 'fzf.vim vendored at %s/pack/plugins/start/ (bind <leader>f to :Files)\n' "$target_dir"
+else
+    data_root="${XDG_DATA_HOME:-$HOME/.local/share}"
+    plugin_root="$data_root/nvim/site/pack/plugins/start"
+    mkdir -p "$plugin_root"
+    for repo in junegunn/fzf junegunn/fzf.vim; do
+        name=$(basename "$repo")
+        if [ -d "$plugin_root/$name/.git" ]; then
+            printf 'Updating %s\n' "$name"
+            git -C "$plugin_root/$name" pull --ff-only || printf 'Warning: could not update %s\n' "$name" >&2
+        elif [ -d "$plugin_root/$name" ]; then
+            printf '%s already present at %s\n' "$name" "$plugin_root/$name"
+        else
+            printf 'Cloning %s\n' "$repo"
+            git clone --depth 1 "https://github.com/$repo.git" "$plugin_root/$name" \
+                || printf 'Warning: could not clone %s\n' "$repo" >&2
+        fi
+    done
+    printf 'fzf.vim installed to %s (bind <leader>f to :Files)\n' "$plugin_root"
+fi
